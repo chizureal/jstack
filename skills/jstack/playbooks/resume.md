@@ -3,7 +3,7 @@
 Goal: continue a jstack project in a new session, from the state file alone.
 
 1. Read `.jstack/STATE.md` and the contract it names. If there is no state file but
-   the directory holds a project, run `playbooks/iterate.md`, which adopts it. If
+   the directory holds a project, run `playbooks/setup.md` and stop there. If
    the directory is empty, say there is nothing to continue and stop.
 2. Read the playbook the state file records (`playbooks/mvp.md`, plus
    `playbooks/game-mvp.md` for a game). Its phases are the ones you continue.

@@ -61,13 +61,13 @@ directly; send real changes back to the owning builder. Rule on any safety net a
 builder added.
 
 ### 6. Verify
-1. Start the product from a plain shell and confirm it answers.
-2. Launch a `jstack:verifier` with the contract path, the run command, the address
-   or usage of the product you just started, and the tools it should use to drive
-   it. It returns a result and evidence for each.
+1. Start the product from a plain shell and confirm it answers. Write
+   `.jstack/VERIFY.md` from `templates/verify.md` with what you just did.
+2. Launch a `jstack:verifier` with the contract path and the recipe path. It returns a result and evidence for each.
 3. While it runs, use the main path yourself and judge quality.
 4. Send each FAIL to the owning builder with the evidence, then re-check it. Two
-   rounds at most per check.
+   rounds at most per check. If the verifier could not follow the recipe, fix the
+   recipe.
 
 Skip the verifier only when the product has no surface a second agent can drive;
 then run the checks yourself and say so in the report.

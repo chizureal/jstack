@@ -1,7 +1,7 @@
 ---
 name: jstack
-description: Direct a small team of models to take an idea to a running, verified product. The session model acts as director (design, contract, big decisions, integration, verification), Opus subagents build, Sonnet subagents do chores and independent checks. Use when the user types /jstack, or asks to create an MVP, prototype or game from an idea, or to continue or improve a project that has a .jstack folder.
-argument-hint: create an MVP of <idea> | create a game MVP of <pitch> | improve <what> | continue | status | help
+description: Direct a small team of models to take an idea to a running, verified product. The session model acts as director (design, contract, big decisions, integration, verification), Opus subagents build, Sonnet subagents do chores and independent checks. Use when the user types /jstack, or asks to create an MVP, prototype or game from an idea, or to set up, continue or improve an existing project with jstack.
+argument-hint: create an MVP of <idea> | create a game MVP of <pitch> | improve <what> | setup | continue | status | help
 ---
 
 # jstack
@@ -37,6 +37,7 @@ holds a project. Take the first row that matches, top to bottom.
 |---|---|
 | `help`, or no request at all | List the commands in the argument hint with one line each. If a state file exists, add the status. Start no work. |
 | `status` | Read `.jstack/STATE.md` and report phase, check ledger and next steps. With no state file, say this is not a jstack project yet and which command would start or adopt it. Start no work. |
+| `setup`, `adopt`, "get this project ready" | `playbooks/setup.md` |
 | `continue`, `resume`, "pick up where we left off" | `playbooks/resume.md` |
 | improve, change, add, fix, tune or balance something in a directory that already holds a project (with or without a state file) | `playbooks/iterate.md` |
 | a new game: "game", "playable", a genre, a mechanic | `playbooks/mvp.md` then `playbooks/game-mvp.md` |

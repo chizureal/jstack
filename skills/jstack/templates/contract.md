@@ -35,10 +35,10 @@ removing contracted ones is not.
 
 User-visible statements, each checkable by running the product.
 
-| ID | Check | How to check |
-|---|---|---|
-| A1 | <statement that is true when it works> | <steps or command> |
-| A2 | … | … |
+| ID | Check | How to reach and check it | Gotchas |
+|---|---|---|---|
+| A1 | <statement that is true when it works> | <steps or command> | <what trips a tester up, or none> |
+| A2 | … | … | … |
 
 Aim for 6 to 12. Cover: it starts, each core action, the main path end to end, an
 end state, and one failure case handled.

@@ -75,8 +75,9 @@ Three layers, each catching what the one before cannot:
 
 1. **Builder's own test**: invariants and tuning. Run it yourself; do not accept
    "tests pass" from a report.
-2. **Independent verifier**: a `jstack:verifier` that did not write the code runs
-   every acceptance check against the real product and returns PASS, FAIL or
+2. **Independent verifier**: a `jstack:verifier` that did not write the code
+   follows the project's verify recipe (`.jstack/VERIFY.md`) and runs every
+   acceptance check against the real product and returns PASS, FAIL or
    NOT RUN for each, with evidence. An inconclusive check is not a pass.
 3. **Director's own look**: start the product and use the main path yourself.
    Judge what a checklist cannot: is it clear, is it any good, does one strategy
@@ -85,6 +86,9 @@ Three layers, each catching what the one before cannot:
 
 A FAIL goes back to the owning builder with the evidence, then the check is run
 again. Stop after two rounds on the same check and report it as failing.
+
+The verify recipe is written once from a run that worked, proven by a verifier that
+had nothing else to go on, and corrected whenever a step stops being true.
 
 ## 8. Report
 

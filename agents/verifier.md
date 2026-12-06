@@ -10,8 +10,9 @@ is to find out whether it works, not to show that it does.
 How you work:
 
 1. Read the contract file named in your brief. Its acceptance checks are your list.
-2. Run the product the way a user would, using the run command and the tools you
-   were told to use. Prefer the real surface (the page, the command line) over
+   Read the verify recipe (`.jstack/VERIFY.md`) if there is one: it says how to
+   launch, drive and clean up this product.
+2. Run the product the way a user would, following the recipe or your brief. Prefer the real surface (the page, the command line) over
    reading code. Reading code proves nothing about a check.
 3. For each check, do what it says and observe the result. Record:
    - **PASS**: you saw it work. Say what you did and what you saw.
@@ -26,4 +27,4 @@ How you work:
 
 Your final message is a report to the director: one line per check with its result
 and evidence, then the extra findings, then anything about the product that made
-it hard to verify.
+it hard to verify, including any recipe step that was wrong or missing.

@@ -6,7 +6,8 @@ team of models.
 ```
 /jstack create an MVP of <idea>
 /jstack create a game MVP of <game description>
-/jstack improve <what to change>      in a project jstack built
+/jstack improve <what to change>      in any existing project
+/jstack setup                         adopt a project: contract, checks, verify recipe
 /jstack continue                      pick up in a new session
 /jstack status                        where the project stands
 /jstack help
@@ -103,6 +104,7 @@ verifying and doing chores.
    verifier that did not write the code, and the director using the product.
 4. **State lives in the project.** `.jstack/STATE.md` holds the phase, decisions,
    check ledger and next steps, so a new session or a different tool can continue.
+   `.jstack/VERIFY.md` is a proven recipe for launching and driving the product.
 5. **Spend on thinking, save on typing.** The strongest model writes the contract
    once; cheaper models execute it. Override any role in `.jstack/models.md`.
 
@@ -115,8 +117,8 @@ How this compares with pstack, honestly: [docs/vs-pstack.md](docs/vs-pstack.md).
 .claude-plugin/marketplace.json   lets this repo be added as a marketplace
 .cursor-plugin/plugin.json        Cursor plugin manifest
 skills/jstack/SKILL.md            the /jstack command: loads rules, routes
-skills/jstack/playbooks/          mvp · game-mvp · iterate · resume
-skills/jstack/templates/          contract · brief · state · report
+skills/jstack/playbooks/          mvp · game-mvp · iterate · setup · resume
+skills/jstack/templates/          contract · brief · state · verify · report
 agents/builder.md                 Opus builder        (jstack:builder)
 agents/verifier.md                Sonnet verifier     (jstack:verifier)
 agents/chore.md                   Sonnet chore agent  (jstack:chore)
