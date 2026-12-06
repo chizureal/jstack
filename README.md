@@ -1,16 +1,21 @@
 # jstack
 
-One command that directs a small team of models to deliver a piece of work.
+One command that takes an idea to a running, verified product by directing a small
+team of models.
 
 ```
 /jstack create an MVP of <idea>
 /jstack create a game MVP of <game description>
+/jstack improve <what to change>      in a project jstack built
+/jstack continue                      pick up in a new session
+/jstack status                        where the project stands
+/jstack help
 ```
 
 The session model is the **director**: it designs, writes the contract, splits the
-work, integrates and verifies. **Opus** subagents build. **Sonnet** subagents do
-chores. Run it on the strongest model you have (Fable) so the director is the best
-thinker on the team.
+work, integrates and verifies. **Opus** builds. **Sonnet** verifies independently
+and does chores. Run it on the strongest model you have (Fable) so the best thinker
+makes the decisions and cheaper models do the typing.
 
 ## How it works
 
@@ -21,11 +26,11 @@ flowchart TB
     subgraph DIRECT["DIRECTOR · session model (Fable)"]
         direction TB
         R["<b>1 · Load rules</b><br/>model-roles · orchestration"]
-        P{"<b>2 · Pick playbook</b>"}
-        D["<b>3 · Design</b><br/>core loop · scope · big decisions"]
-        C[/"<b>4 · Contract</b><br/>DESIGN.md or GDD.md<br/>file ownership · interfaces · numbers"/]
+        P{"<b>2 · Route</b>"}
         G["playbooks/<b>game-mvp.md</b>"]
         M["playbooks/<b>mvp.md</b>"]
+        D["<b>3 · Design</b><br/>core loop · scope · big decisions"]
+        C[/"<b>4 · Contract</b><br/>file ownership · interfaces<br/>acceptance checks A1…An"/]
         R --> P
         P -- "a game" --> G
         P -- "anything else" --> M
@@ -36,53 +41,72 @@ flowchart TB
 
     subgraph BUILD["5 · BUILD · in parallel, one owner per file"]
         direction LR
-        A["<b>Builder A · Opus</b><br/>logic · rules · AI<br/>headless test + tuning"]
-        B["<b>Builder B · Opus</b><br/>rendering · HUD · input<br/>screens"]
+        A["<b>Builder · Opus</b><br/>logic · rules · AI<br/>headless test + tuning"]
+        B["<b>Builder · Opus</b><br/>rendering · HUD · input<br/>screens"]
         S["<b>Chore · Sonnet</b><br/>README · package<br/>run config"]
     end
 
-    subgraph CHECK["DIRECTOR · session model (Fable)"]
+    subgraph CHECK["VERIFY · three layers"]
         direction TB
-        I["<b>6 · Integrate</b><br/>read reports · reconcile seams<br/>small fixes directly"]
-        V["<b>7 · Verify</b><br/>run tests · run the app · use it"]
+        I["<b>6 · Integrate</b> · director<br/>read reports · reconcile seams<br/>run the tests"]
+        V["<b>7a · Verifier · Sonnet</b><br/>did not write the code<br/>runs every acceptance check"]
+        L["<b>7b · Director's own look</b><br/>uses the product · judges quality"]
         I --> V
+        I --> L
     end
 
-    O(["<b>8 · Report</b><br/>how to run · who did what<br/>verified · unverified · weak spots"])
+    ST[("<b>.jstack/STATE.md</b><br/>phase · owners · decisions<br/>check ledger · next steps")]
+    O(["<b>8 · Report</b><br/>every check: PASS · FAIL · NOT RUN<br/>who did what · what is weak"])
 
     U --> R
     C --> A & B & S
     A -- "report" --> I
     B -- "report" --> I
     S -- "report" --> I
-    V -- "change needed:<br/>resume the owning builder" --> BUILD
+    V -- "FAIL + evidence:<br/>back to the owning builder" --> BUILD
     V --> O
+    L --> O
+    C -.-> ST
+    I -.-> ST
+    O -.-> ST
+    ST -. "/jstack continue · improve" .-> P
 
     classDef user fill:#1f2937,stroke:#111827,color:#f9fafb
     classDef director fill:#6d28d9,stroke:#4c1d95,color:#ffffff
-    classDef contract fill:#b45309,stroke:#78350f,color:#ffffff
     classDef playbook fill:#ede9fe,stroke:#6d28d9,color:#2e1065
+    classDef contract fill:#b45309,stroke:#78350f,color:#ffffff
     classDef opus fill:#1d4ed8,stroke:#1e3a8a,color:#ffffff
     classDef sonnet fill:#047857,stroke:#064e3b,color:#ffffff
+    classDef state fill:#fef3c7,stroke:#b45309,color:#451a03
 
     class U,O user
-    class R,P,D,I,V director
+    class R,P,D,I,L director
     class G,M playbook
     class C contract
     class A,B opus
-    class S sonnet
+    class S,V sonnet
+    class ST state
 ```
 
-Purple is the director thinking and checking, amber is the contract every agent
-reads, blue is Opus building, green is Sonnet doing chores.
+Purple is the director thinking and checking, amber is the contract and the state
+every agent and every later session reads, blue is Opus building, green is Sonnet
+verifying and doing chores.
 
-## What it does
+## The ideas
 
-1. Designs the product and writes one contract file in your project (`DESIGN.md`,
-   or `GDD.md` for a game): file ownership, interfaces, rules, run and test commands.
-2. Launches builders and a chore agent in parallel, each owning its own files.
-3. Integrates the pieces, runs the tests, runs the app and uses it.
-4. Reports what was built, who did what, what was verified and what is weak.
+1. **Contract first.** Before any agent starts, the director writes one file:
+   who owns each file, the interfaces as code, and numbered acceptance checks.
+   Parallel agents never see each other; the contract is what makes their halves fit.
+2. **Done is decided up front.** Acceptance checks are written before the build and
+   each one ends the run as PASS, FAIL or NOT RUN, with who checked it and how.
+3. **Three layers of verification.** The builder's own test, an independent
+   verifier that did not write the code, and the director using the product.
+4. **State lives in the project.** `.jstack/STATE.md` holds the phase, decisions,
+   check ledger and next steps, so a new session or a different tool can continue.
+5. **Spend on thinking, save on typing.** The strongest model writes the contract
+   once; cheaper models execute it. Override any role in `.jstack/models.md`.
+
+How this compares with pstack, honestly: [docs/vs-pstack.md](docs/vs-pstack.md).
 
 ## Layout
 
@@ -90,28 +114,27 @@ reads, blue is Opus building, green is Sonnet doing chores.
 .claude-plugin/plugin.json        Claude Code plugin manifest
 .claude-plugin/marketplace.json   lets this repo be added as a marketplace
 .cursor-plugin/plugin.json        Cursor plugin manifest
-skills/jstack/SKILL.md            the /jstack command: loads rules, picks a playbook
-skills/jstack/playbooks/          mvp.md, game-mvp.md
-agents/builder.md                 Opus builder      (jstack:builder)
-agents/chore.md                   Sonnet chore agent (jstack:chore)
-rules/model-roles.mdc             who does what
-rules/orchestration.mdc           contract-first, briefs, integration, verification
+skills/jstack/SKILL.md            the /jstack command: loads rules, routes
+skills/jstack/playbooks/          mvp · game-mvp · iterate · resume
+skills/jstack/templates/          contract · brief · state · report
+agents/builder.md                 Opus builder        (jstack:builder)
+agents/verifier.md                Sonnet verifier     (jstack:verifier)
+agents/chore.md                   Sonnet chore agent  (jstack:chore)
+rules/model-roles.mdc             who does what, and how to override it
+rules/orchestration.mdc           contract, briefs, state, verification, report
+docs/vs-pstack.md                 comparison with pstack
 ```
 
 ## Install in Claude Code
 
-From a local clone:
-
 ```bash
-claude plugin marketplace add /absolute/path/to/jstack
+claude plugin marketplace add chizureal/jstack
 claude plugin install jstack@jstack-marketplace
 ```
 
 Add `--scope project` to the install to record it in the project's
-`.claude/settings.json`. Once the repo is on GitHub, `claude plugin marketplace add
-<owner>/jstack` works the same way.
-
-To try it without installing:
+`.claude/settings.json`. A local clone works too: give its absolute path instead of
+`chizureal/jstack`. To try it without installing:
 
 ```bash
 claude --plugin-dir /absolute/path/to/jstack
@@ -130,8 +153,8 @@ read a markdown file can run jstack by being told to follow
 
 ## Adding a playbook
 
-1. Add `skills/jstack/playbooks/<name>.md` (phases, defaults, the split, how to
-   verify).
-2. Add a row to the playbook table in `skills/jstack/SKILL.md`.
+1. Add `skills/jstack/playbooks/<name>.md`: defaults, the split, the acceptance
+   checks that domain always needs, how to verify.
+2. Add a row to the routing table in `skills/jstack/SKILL.md`.
 
 Planned: `ios-app.md`, to bootstrap an iOS project from scratch.

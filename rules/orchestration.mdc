@@ -1,74 +1,110 @@
 ---
-description: jstack orchestration rules. How a director splits work between subagents, briefs them, integrates the pieces and verifies the result.
+description: jstack orchestration rules. How a director splits work between subagents, briefs them, keeps state, integrates the pieces and verifies the result.
 alwaysApply: false
 ---
 
 # Orchestration rules
 
-## Contract first
+`templates/…` below means the `templates/` folder of the jstack skill
+(`skills/jstack/templates/` in the plugin).
 
-Before any agent starts, write one contract file in the project (the playbook names
-it). Agents working in parallel never see each other, so the contract is the only
-thing that makes their halves fit. It must contain:
+## 1. Contract first
 
-- **File ownership**: every file, and which agent owns it. No file has two owners.
-- **Interfaces**: exact export names, function signatures, action/message shapes and
-  the shared data shape, written as code.
-- **Rules and numbers**: the behaviour to implement, with starting values marked as
-  tunable.
+Before any agent starts, write one contract file in the project from
+`templates/contract.md`. Agents working in parallel never see each other, so the
+contract is the only thing that makes their halves fit. It contains:
+
+- **File ownership**: every file and the one agent that owns it.
+- **Interfaces**: exact export names, signatures, action shapes and the shared data
+  shape, written as code.
+- **Rules and numbers**: the behaviour to build, with tunable starting values.
+- **Acceptance checks**: numbered, user-visible statements that are true when the
+  product works ("A1: dragging from my roots claims the tiles I cross"). Written
+  before the build, so that "done" is decided by the director and not by whoever
+  wrote the code.
 - **Run and test commands**.
 
-The contract is binding on names and shapes. Agents may add fields and exports; they
-may not rename or remove contracted ones.
+The contract is binding on names and shapes. Agents may add fields and exports;
+they may not rename or remove contracted ones.
 
-## Splitting
+## 2. Splitting
 
 - Split along the seams that need the least shared knowledge: logic with no UI
   access on one side, presentation and input on the other, chores apart.
-- Two to four agents is the normal size. More agents means more seams to integrate.
-- Whatever needs another agent's finished output is not parallel work. Do it after.
+- Two to four agents is the normal size. More agents means more seams.
+- Work that needs another agent's finished output is not parallel. Do it after.
 
-## Briefs
+## 3. Briefs
 
-A subagent knows only what the brief says. Every brief states:
+A subagent knows only what the brief says. Write briefs from `templates/brief.md`:
+the goal in one line, the contract to read first, the files it owns, checks it can
+run to know it is done, what it must not do, and what to report.
 
-1. The project path and the contract file to read first.
-2. The files this agent owns, and that others are writing the rest concurrently.
-3. What done looks like, as checks the agent can run.
-4. What it must not do (edit others' files, start servers, change contracted names).
-5. What to report back: deviations and additions by exact name, test results, and
-   known weaknesses.
-
-Give the logic builder a headless test it owns and must use to tune. Tell the UI
-builder to code defensively against the contract, and to report mismatches instead
+Give the logic builder a headless test it owns and must use. Tell the interface
+builder to code defensively against the contract and to report mismatches instead
 of editing the other side.
 
-## Integration
+## 4. State
+
+Keep `.jstack/STATE.md` in the project, from `templates/state.md`, and update it at
+the end of every phase: phase reached, who owns what and its done-checks, decisions and their reasons,
+the acceptance-check ledger, open problems, next steps. It is what lets a later
+session, or a different model, continue without this conversation. Record a
+decision when you make it, not at the end.
+
+## 5. Decide, do not ask
+
+- Reversible choices: make them and say what you chose.
+- A fork that a quick experiment can settle: build the experiment.
+- Ask the user only for product direction that changes the build, for things only
+  they have, and before anything irreversible or public (push, publish, deploy,
+  delete).
+
+## 6. Integration
 
 - The director integrates. Read each report for deviations, then reconcile them:
   usually a few lines on the consuming side.
-- Sound design problems found here are the director's decisions. Decide, then send
-  the change to the agent that owns the module.
+- A design problem found here is the director's decision. Decide, then send the
+  change to the agent that owns the module.
+- A safety net an agent added to make its tests pass (a time limit, a relaxed
+  threshold) is a design change. Accept or reject it explicitly and tell the user.
 
-## Verification
+## 7. Verification
 
-- Run the project's tests yourself. Do not accept "tests pass" from a report.
-- Run the real thing and use it: open the app, click through the main path, check
-  the console for errors, reach an end state. A subagent's fake-environment test
-  catches crashes, not wrong behaviour or bad layout.
-- To reach late states fast, drive the logic directly (step the simulation, call
-  the API) and then look at the result on screen.
-- Report what you exercised by hand, what only an automated run covered, and what
-  nobody checked.
+Three layers, each catching what the one before cannot:
+
+1. **Builder's own test**: invariants and tuning. Run it yourself; do not accept
+   "tests pass" from a report.
+2. **Independent verifier**: a `jstack:verifier` that did not write the code runs
+   every acceptance check against the real product and returns PASS, FAIL or
+   NOT RUN for each, with evidence. An inconclusive check is not a pass.
+3. **Director's own look**: start the product and use the main path yourself.
+   Judge what a checklist cannot: is it clear, is it any good, does one strategy
+   or screen dominate. To reach late states fast, drive the logic layer directly
+   and then look at the result on screen.
+
+A FAIL goes back to the owning builder with the evidence, then the check is run
+again. Stop after two rounds on the same check and report it as failing.
+
+## 8. Report
+
+Use `templates/report.md`. Every acceptance check is listed with its result and who
+checked it and how. Label claims as measured, inferred or guessed. Never hand the
+user a check you could have run yourself.
+
+## 9. Learn
+
+Before closing, write what went wrong or cost time into the Lessons section of the
+state file. If a lesson would apply to any project, tell the user it belongs in
+jstack's rules or playbooks, in one line.
 
 ## Known traps
 
 - A local dev server must listen on all interfaces. `localhost` can resolve to
   IPv6, and a server bound to `127.0.0.1` then looks dead.
-- Prefer a tiny dependency-free server script in the project to a system tool whose
-  behaviour varies by machine.
+- Prefer a tiny dependency-free server script in the project to a system tool
+  whose behaviour varies by machine.
 - If a launcher starts a server that never answers, run it from a plain shell
   before debugging the code.
-- A safety net an agent adds to make tests pass (a time limit, a falling threshold)
-  is a design change. Surface it to the user in the report.
+- A port already in use usually means your own earlier server is still running.
 - Agents report their own work favourably. Weaknesses they list are the minimum.

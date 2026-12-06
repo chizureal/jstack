@@ -1,7 +1,8 @@
 # Playbook: game MVP
 
-Read `mvp.md` first. This playbook follows the same phases and changes what goes
-into the design, the contract, the split and the verification.
+Read `playbooks/mvp.md` first. This playbook follows the same phases and changes what goes
+into the design, the contract, the split and the verification. The state file,
+templates and report are the same.
 
 Build original games: new designs, a genre, a mechanic, the user's own ideas and
 assets. Do not recreate a specific existing game's name, characters, levels or look.
@@ -27,7 +28,9 @@ move, say), invent the mechanic that makes it playable and say so.
 
 ## Contract: `GDD.md`
 
-Name the contract `GDD.md` instead of `DESIGN.md`. In addition to the standard
+Name the contract `GDD.md` instead of `DESIGN.md`; it may run to about 300 lines.
+Unless the user names another platform, the game is a web page drawn on a canvas.
+In addition to the standard
 contract contents it specifies:
 
 - the world (size, generation, terrain) and every rule with starting numbers;
@@ -40,23 +43,30 @@ contract contents it specifies:
 
 ## Split
 
-- **Builder A (Opus): simulation and opponents.** Config with every tunable,
+- **builder-logic (Opus): simulation and opponents.** Config with every tunable,
   simulation, AI that uses the same action API as the player (no cheats), and a
   headless test that: runs several seeds with an idle player; runs several seeds
   with the AI playing the player's side; asserts invariants; reports winners, game
   length and pacing against the targets. It tunes until games end, no side wins
   every seed, and a step is cheap enough for 4× speed.
-- **Builder B (Opus): rendering, HUD and input.** Fixed-timestep loop with pause
+- **builder-ui (Opus): rendering, HUD and input.** Fixed-timestep loop with pause
   and speed controls, canvas that scales to the window, HUD that never covers the
   play area, live costs and disabled-reason tooltips from the action check, start
   screen with a five-line how-to and difficulty, end screen with stats and replay.
   Exposes the live state on `window` for debugging.
-- **Chore (Sonnet).** README (how to run, controls, win and lose), package file,
+- **chore (Sonnet).** README (how to run, controls, win and lose), package file,
   run config, ignore file.
 
-## Verify (director)
+## Acceptance checks
 
-Beyond the standard checks:
+Include at least: a game starts from the start screen; each player action works by
+mouse and by hotkey; a disabled action explains why; pause and speed controls work;
+a win and a loss each reach the end screen; replay starts a fresh game; the console
+stays free of errors through a full game.
+
+## Verify
+
+The verifier runs the acceptance checks. The director, beyond the standard look:
 
 - Start a game and perform each core action by hand at least once.
 - Fast-forward by stepping the simulation from the page with the AI playing the

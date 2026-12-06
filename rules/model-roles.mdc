@@ -7,18 +7,30 @@ alwaysApply: false
 
 | Role | Model | Does | Does not |
 |---|---|---|---|
-| Director | the session model (run jstack on the strongest model you have, e.g. Fable) | Product and design decisions, the contract, splitting the work, briefs, integration, verification, the final report | Write the bulk of the code |
-| Builder | Opus (`jstack:builder`) | Complex and medium work: a whole module with real logic, tuning against a test, UI with many states | Change the contract, touch files it does not own |
-| Chore | Sonnet (`jstack:chore`) | Mechanical work with an exact spec: README, package and run config, ignore files, boilerplate, renames | Make design choices |
+| Director | the session model (run jstack on the strongest model you have, e.g. Fable) | Product and design decisions, the contract and acceptance checks, splitting the work, briefs, integration, final verification, the report | Write the bulk of the code |
+| Builder | Opus (`jstack:builder`) | Complex and medium work: a module with real logic, tuning against a test, an interface with many states | Change the contract, touch files it does not own |
+| Verifier | Sonnet (`jstack:verifier`) | Runs the acceptance checks against the real product as a user would, with evidence. Never the agent that wrote the code | Fix what it finds |
+| Chore | Sonnet (`jstack:chore`) | Mechanical work from an exact spec: README, package and run config, ignore files, boilerplate | Make design choices |
 
-Rules of thumb:
+## Overrides
 
-- A decision that changes what the product is belongs to the director. Never delegate it.
-- If a brief needs a paragraph explaining judgement calls, it is builder work. If it is
-  a list of files with their exact contents or sources, it is chore work.
-- Small fixes found during integration (a few lines, a known cause) the director makes
-  directly. Sending them out costs more than doing them.
+If `.jstack/models.md` exists in the project, or `~/.jstack/models.md` in the home
+directory, it replaces the Model column (project file wins). Format: one line per
+role, `role: model`, for example `builder: sonnet` to run cheaply or
+`verifier: opus` for a product that is hard to test.
+
+## Rules of thumb
+
+- A decision that changes what the product is belongs to the director. Never
+  delegate it.
+- If a brief needs a paragraph explaining judgement calls, it is builder work. If
+  it is a list of files with exact contents or sources, it is chore work.
+- Small fixes found during integration (a few lines, a known cause) the director
+  makes directly. Sending them out costs more than doing them.
 - A follow-up on a module goes back to the agent that built it, resumed with its
-  context, not to a fresh agent.
-- In a harness with different model names, keep the roles: strongest model directs,
-  a strong coding model builds, a fast cheap model does chores.
+  context. Start a fresh builder only when that agent is gone, and then point it at
+  the contract and the state file.
+- Spend on thinking, save on typing: the expensive model writes the contract once,
+  cheaper models execute it many times.
+- In a harness with other model names, keep the roles: strongest model directs, a
+  strong coding model builds, a fast cheap model verifies and does chores.
