@@ -1,0 +1,73 @@
+# jstack
+
+One command that directs a small team of models to deliver a piece of work.
+
+```
+/jstack create an MVP of <idea>
+/jstack create a game MVP of <game description>
+```
+
+The session model is the **director**: it designs, writes the contract, splits the
+work, integrates and verifies. **Opus** subagents build. **Sonnet** subagents do
+chores. Run it on the strongest model you have (Fable) so the director is the best
+thinker on the team.
+
+## What it does
+
+1. Designs the product and writes one contract file in your project (`DESIGN.md`,
+   or `GDD.md` for a game): file ownership, interfaces, rules, run and test commands.
+2. Launches builders and a chore agent in parallel, each owning its own files.
+3. Integrates the pieces, runs the tests, runs the app and uses it.
+4. Reports what was built, who did what, what was verified and what is weak.
+
+## Layout
+
+```
+.claude-plugin/plugin.json        Claude Code plugin manifest
+.claude-plugin/marketplace.json   lets this repo be added as a marketplace
+.cursor-plugin/plugin.json        Cursor plugin manifest
+skills/jstack/SKILL.md            the /jstack command: loads rules, picks a playbook
+skills/jstack/playbooks/          mvp.md, game-mvp.md
+agents/builder.md                 Opus builder      (jstack:builder)
+agents/chore.md                   Sonnet chore agent (jstack:chore)
+rules/model-roles.mdc             who does what
+rules/orchestration.mdc           contract-first, briefs, integration, verification
+```
+
+## Install in Claude Code
+
+From a local clone:
+
+```bash
+claude plugin marketplace add /absolute/path/to/jstack
+claude plugin install jstack@jstack-marketplace
+```
+
+Add `--scope project` to the install to record it in the project's
+`.claude/settings.json`. Once the repo is on GitHub, `claude plugin marketplace add
+<owner>/jstack` works the same way.
+
+To try it without installing:
+
+```bash
+claude --plugin-dir /absolute/path/to/jstack
+```
+
+The command is `/jstack:jstack`; plain `/jstack` also works when no other command
+has that name.
+
+## Use in Cursor and other tools
+
+`.cursor-plugin/plugin.json` points Cursor at the same `skills/`, `agents/` and
+`rules/` folders. Agent files name Claude models (`opus`, `sonnet`); in a tool with
+other model names, keep the roles and change the `model:` lines. Any tool that can
+read a markdown file can run jstack by being told to follow
+`skills/jstack/SKILL.md`.
+
+## Adding a playbook
+
+1. Add `skills/jstack/playbooks/<name>.md` (phases, defaults, the split, how to
+   verify).
+2. Add a row to the playbook table in `skills/jstack/SKILL.md`.
+
+Planned: `ios-app.md`, to bootstrap an iOS project from scratch.

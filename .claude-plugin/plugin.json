@@ -1,0 +1,8 @@
+{
+  "name": "jstack",
+  "version": "0.1.0",
+  "description": "One command that directs a small team of models: the session model designs and decides, Opus builds, Sonnet does chores. Starts with MVP and game-MVP playbooks.",
+  "author": { "name": "chizu" },
+  "license": "MIT",
+  "keywords": ["orchestration", "subagents", "mvp", "game", "workflow"]
+}

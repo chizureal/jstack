@@ -1,0 +1,12 @@
+{
+  "name": "jstack-marketplace",
+  "description": "jstack: one-command model orchestration",
+  "owner": { "name": "chizu" },
+  "plugins": [
+    {
+      "name": "jstack",
+      "source": "./",
+      "description": "One command that directs a small team of models to build an MVP."
+    }
+  ]
+}
